@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-pink: #DD187F;
+            --secondary-pink: #FF2B9A;
+            --dark-bg: #0D0D15;
+            --card-bg: #1A1A24;
+            --border-color: #2A2A35;
+            --text-primary: #FFFFFF;
+            --text-secondary: #CCCCCC;
+            --text-muted: #888888;
+            --hover-overlay: rgba(221, 24, 127, 0.1);
+            --gradient-pink: linear-gradient(135deg, #DD187F 0%, #FF2B9A 100%);
+            --shadow-pink: rgba(221, 24, 127, 0.3);
+        }
+
+        body {
+            background: rgb(14, 14, 14);
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 0 0 30px var(--shadow-pink);
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 50px;
+            position: relative;
+        }
+
+        .searchbar {
+            width: 100%;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px 50px 16px 20px;
+            font-family: 'Segoe UI', sans-serif;
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .searchbar:focus {
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 0 4px rgba(221, 24, 127, 0.2),
+                        0 4px 20px rgba(221, 24, 127, 0.3);
+            background: rgba(26, 26, 36, 0.95);
+        }
+
+        .searchbar::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-pink);
+            pointer-events: none;
+            font-size: 1.2rem;
+        }
+
+        .scriptscontainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 28px;
+            padding: 20px;
+            margin: 0 auto;
+            max-width: 1400px;
+        }
+
+        .script {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .script::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-pink);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .script:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 32px var(--shadow-pink),
+                        0 0 0 1px var(--primary-pink);
+            border-color: var(--primary-pink);
+        }
+
+        .script:hover::before {
+            opacity: 1;
+        }
+
+        .script img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+
+        .script:hover img {
+            transform: scale(1.05);
+        }
+
+        .script-content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .script h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .game-name {
+            font-size: 0.9rem;
+            color: var(--primary-pink);
+            font-weight: 500;
+        }
+
+        .views {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 16px;
+        }
+
+        .copy, .run {
+            flex: 1;
+            padding: 12px 20px;
+            background: transparent;
+            border: 2px solid var(--primary-pink);
+            color: var(--primary-pink);
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 14px;
+            font-family: 'Segoe UI', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .copy::before, .run::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--gradient-pink);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+            z-index: -1;
+        }
+
+        .copy:hover, .run:hover {
+            color: white;
+            border-color: var(--secondary-pink);
+            box-shadow: 0 4px 16px var(--shadow-pink);
+            transform: translateY(-2px);
+        }
+
+        .copy:hover::before, .run:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .run {
+            background: var(--gradient-pink);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .run:hover {
+            box-shadow: 0 6px 20px var(--shadow-pink);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .copy:active, .run:active {
+            transform: scale(0.95);
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+        }
+
+        .no-results h2 {
+            color: var(--primary-pink);
+            margin-bottom: 16px;
+            font-size: 2rem;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        .script.loading {
+            background: linear-gradient(
+                90deg,
+                var(--card-bg) 0%,
+                rgba(221, 24, 127, 0.1) 50%,
+                var(--card-bg) 100%
+            );
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .scriptscontainer {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+
+            .copy, .run {
+                width: 100%;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-pink);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-pink);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✨ Veloir ScriptHub ✨</h1>
+    </div>
+
+    <div class="search-container">
+        <input class="searchbar" placeholder="Search for scripts or games...">
+        <span class="search-icon">🔎</span>
+    </div>
+
+    <div class="scriptscontainer">
+        <!-- Scripts se cargan aquí dinámicamente -->
+    </div>
+
+<script>
+    const proxies = [
+        'https://cors-anywhere.herokuapp.com/',
+        'https://api.codetabs.com/v1/proxy/?quest=',
+        'https://thingproxy.freeboard.io/fetch/'
+    ];
+    let page = 1;
+    let loading = false;
+    let proxy = 0;
+
+    async function load(scripts) {
+        const c = document.querySelector('.scriptscontainer');
+        c.innerHTML = '<div class="loading-message">Loading scripts...</div>';
+        try {
+            const url = 'https://scriptblox.com/api/script/fetch';
+            const response = await fetch(proxies[proxy] + url);
+            const jsdata = await response.json();
+            if (jsdata?.result?.scripts) {
+                addscript(jsdata.result.scripts);
+            }
+        } catch {
+            console.log('Swapping proxy...');
+            proxy = (proxy + 1) % proxies.length;
+            await load();
+        }
+    }
+
+    async function loadpage(page = 2) {
+        const container = document.querySelector('.scriptscontainer');
+        try {
+            const url = `https://scriptblox.com/api/script/fetch?page=${page}`;
+            const response = await fetch(proxies[proxy] + url);
+            const jsdata = await response.json();
+            if (jsdata?.result?.scripts?.length > 0) {
+                addscript(jsdata.result.scripts);
+            } else {
+                console.log("You've reached the end 🛸");
+            }
+        } catch {
+            console.log('Swapping proxy...');
+            proxy = (proxy + 1) % proxies.length;
+            await loadpage(page);
+        }
+    }
+
+    function addscript(scripts) {
+        const container = document.querySelector('.scriptscontainer');
+        container.innerHTML = '';
+        scripts.forEach(script => {
+            const raw = script.image;
+            const imageUrl = raw
+                ? (raw.startsWith('http') ? raw : `https://scriptblox.com${raw}`)
+                : 'https://via.placeholder.com/300x180/1A1A24/DD187F?text=No+Image';
+            
+            const card = document.createElement('div');
+            card.className = 'script';
+            card.innerHTML = `
+                <img src="${imageUrl}" alt="${script.title || 'Script'}">
+                <div class="script-content">
+                    <h3>${script.title || 'Unknown Script'}</h3>
+                    <div class="game-name">🎮 ${script.game?.name || 'Unknown Game'}</div>
+                    <div class="views">👁️ ${(script.views || 0).toLocaleString()} views</div>
+                    <div class="button-container">
+                        <button class="copy" data-script="${encodeURIComponent(script.script)}">
+                            📋 Copy
+                        </button>
+                        <button class="run" data-script="${encodeURIComponent(script.script)}">
+                            ▶️ Execute
+                        </button>
+                    </div>
+                </div>`;
+            container.appendChild(card);
+        });
+    }
+
+    document.addEventListener('click', async (e) => {
+        if (e.target.classList.contains('copy')) {
+            const encodedScript = e.target.getAttribute('data-script');
+            const fullScript = decodeURIComponent(encodedScript);
+            try {
+                await navigator.clipboard.writeText(fullScript);
+                const originalText = e.target.innerHTML;
+                e.target.innerHTML = '✅ Copied!';
+                e.target.style.background = 'linear-gradient(135deg, #00C851 0%, #007E33 100%)';
+                e.target.style.borderColor = 'transparent';
+                await new Promise(r => setTimeout(r, 1500));
+                e.target.innerHTML = originalText;
+                e.target.style.background = '';
+                e.target.style.borderColor = '';
+            } catch (error) {
+                console.error('Copy error:', error);
+                e.target.innerHTML = '❌ Error';
+                await new Promise(r => setTimeout(r, 1500));
+                e.target.innerHTML = '📋 Copy';
+            }
+        } else if (e.target.classList.contains('run')) {
+            const encodedScript = e.target.getAttribute('data-script');
+            const fullScript = decodeURIComponent(encodedScript);
+            
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage("RUN_SCRIPT:" + fullScript);
+                const originalText = e.target.innerHTML;
+                e.target.innerHTML = '⚡ Executing...';
+                await new Promise(r => setTimeout(r, 1500));
+                e.target.innerHTML = '✅ Done!';
+                await new Promise(r => setTimeout(r, 1000));
+                e.target.innerHTML = originalText;
+            } else {
+                console.error('No WebView bridge available');
+                e.target.innerHTML = '❌ No Bridge';
+                await new Promise(r => setTimeout(r, 1500));
+                e.target.innerHTML = '▶️ Execute';
+            }
+        }
+    });
+
+    const searchbar = document.querySelector('.searchbar');
+    searchbar.addEventListener('input', async (e) => {
+        const content = e.target.value.trim();
+        const container = document.querySelector('.scriptscontainer');
+        
+        if (!content) {
+            await load();
+            return;
+        }
+        
+        container.innerHTML = '<div class="loading-message">🔍 Searching...</div>';
+        
+        try {
+            const searchUrl = `https://scriptblox.com/api/script/search?q=${encodeURIComponent(content)}`;
+            const answer = await fetch(proxies[proxy] + searchUrl);
+            
+            if (!answer.ok) {
+                console.log('Search fetch error');
+            }
+            
+            const data = await answer.json();
+            
+            if (data?.result?.scripts?.length > 0) {
+                addscript(data.result.scripts);
+            } else {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <h2>😕 No Scripts Found</h2>
+                        <p>Try searching for something else</p>
+                    </div>`;
+            }
+        } catch (error) {
+            proxy = (proxy + 1) % proxies.length;
+            console.error("Search error:", error);
+            container.innerHTML = `
+                <div class="no-results">
+                    <h2>❌ Error</h2>
+                    <p>Something went wrong. Please try again.</p>
+                </div>`;
+        }
+    });
+
+    load();
+
+    window.addEventListener('scroll', async () => {
+        const bottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 200;
+        if (bottom && !loading) {
+            loading = true;
+            page = page + 1;
+            await loadpage(page);
+            loading = false;
+        }
+    });
+</script>
+</body>
+</html>
